@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#174f36"><title>DH — Aventura na Floresta Mágica</title>
+<style>
+:root{--deep:#174f36;--green:#2f9853;--lime:#b9e99b;--gold:#ffd75e;--cream:#fffaf0;--ink:#25442e}
+*{box-sizing:border-box}body{margin:0;background:#c6edbb;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+#app{max-width:560px;min-height:100dvh;margin:auto;padding:12px 13px 24px;background:linear-gradient(#9de0ff 0 28%,#d9f4c9 28% 100%);overflow:hidden}
+header{background:var(--deep);color:white;border-radius:20px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 5px #0d3825}
+.brand{font-weight:1000;letter-spacing:1.5px;font-size:20px}.hud{font-weight:900;color:#ffe17b;font-size:14px}
+h1{font-size:clamp(27px,7vw,37px);line-height:1.05;text-align:center;color:var(--deep);margin:19px 0 8px;text-shadow:0 2px white}
+h2{font-size:21px;margin:4px 0 10px;text-align:center}.sub{text-align:center;font-weight:750;margin:0 0 13px}
+.card{background:rgba(255,255,255,.94);border:3px solid white;border-radius:24px;padding:15px;margin-top:13px;box-shadow:0 7px 0 rgba(30,95,48,.13)}
+.world{height:205px;border-radius:22px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(#78d2ff 0 54%,#8fda77 55% 100%)}
+.world:before,.world:after{content:"";position:absolute;bottom:-60px;width:280px;height:170px;border-radius:50%;background:#45a85b;box-shadow:0 -16px #5bbd67}
+.world:before{left:-65px}.world:after{right:-70px;background:#31894b}
+.sun{position:absolute;right:18px;top:13px;font-size:39px;filter:drop-shadow(0 3px 1px #d7a33c)}
+.cloud{position:absolute;left:20px;top:24px;font-size:34px;opacity:.9}
+.avatar{font-size:100px;z-index:2;filter:drop-shadow(0 9px 2px #26733d);animation:bob 2.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(2deg)}}
+button{width:100%;border:0;border-radius:17px;padding:14px 12px;font-size:16px;font-weight:900;cursor:pointer;touch-action:manipulation;background:#ffe07a;color:#24452d;box-shadow:0 4px rgba(0,0,0,.14);margin:5px 0}
+button:active{transform:translateY(3px);box-shadow:0 1px rgba(0,0,0,.14)}.primary{background:#27884b;color:white}.soft{background:#edf8e8;border:2px solid #c2e2b5;box-shadow:none;text-align:left}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tile{background:#f1f9ed;border:2px solid #c4e3b8;border-radius:17px;box-shadow:none;min-height:105px;padding:9px 5px}.tile .emo{display:block;font-size:36px}
+.small{font-size:12px;text-align:center;color:#58745c;margin:10px 0 0}.hidden{display:none!important}
+.feedback{background:#fff3bd;border-radius:15px;padding:12px;text-align:center;font-weight:850;margin:10px 0}
+.bar{height:11px;background:#e2edda;border-radius:20px;overflow:hidden;margin:12px 0}.bar span{height:100%;display:block;background:#42a85a;transition:width .3s}
+.row{display:flex;gap:8px}.row button{flex:1}.pill{display:inline-block;background:#fff0b7;border-radius:30px;padding:6px 10px;font-size:12px;font-weight:900}
+footer{text-align:center;font-size:11px;color:#315f3b;font-weight:800;margin:17px 0}
+</style></head>
+<body><main id="app">
+<header><div class="brand">🌿 DH</div><div class="hud">⭐ <span id="stars">0</span>　🏅 <span id="done">0</span>/20</div></header>
+
+<section id="home">
+<h1>Aventura na<br>Floresta Mágica</h1><p class="sub">Uma aventura criada por Diogo Heslander</p>
+<div class="world"><span class="sun">☀️</span><span class="cloud">☁️</span><span class="avatar">🦁</span></div>
+<div class="card"><h2>Olá, pequeno explorador!</h2><p style="text-align:center">Explore 4 cantinhos mágicos, ajude os animais e complete 20 desafios divertidos!</p>
+<button class="primary" onclick="begin()">COMEÇAR A AVENTURA 🚀</button><button onclick="soundToggle()" id="soundBtn">🔊 Som ligado</button>
+<p class="small">Para crianças de 4 a 6 anos • Sem anúncios • Sem cadastro</p></div>
+</section>
+
+<section id="map" class="hidden">
+<h1>Mapa da floresta 🗺️</h1><p class="sub">Escolha um lugar para explorar</p>
+<div class="card"><div class="grid" id="worlds"></div><div class="bar"><span id="progress" style="width:0%"></span></div><p class="small" id="progressText">0 de 20 desafios concluídos</p></div>
+<div class="row"><button onclick="goHome()">🏠 Início</button><button onclick="resetGame()">↻ Reiniciar</button></div>
+</section>
+
+<section id="levels" class="hidden">
+<h1 id="areaTitle">Bosque dos Coelhos</h1><p class="sub">Escolha um desafio</p>
+<div class="card"><div class="grid" id="levelGrid"></div><button onclick="show('map')">⬅ Voltar ao mapa</button></div>
+</section>
+
+<section id="play" class="hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 2px"><span class="pill" id="stagePill">FASE 1/20</span><span class="pill" id="areaPill">BOSQUE</span></div>
+<div class="world"><span class="sun">☀️</span><span class="cloud">☁️</span><span class="avatar" id="playEmoji">🐰</span></div>
+<div class="card"><h2 id="playTitle">Olá, amigo!</h2><p class="sub" id="playPrompt">Vamos brincar?</p><div id="options"></div><div id="result" class="feedback hidden" aria-live="polite"></div><button id="continue" class="primary hidden" onclick="nextAfterWin()">CONTINUAR ➜</button><button onclick="show('levels')">⬅ Voltar às fases</button></div>
+</section>
+
+<section id="finish" class="hidden">
+<h1>Você é incrível! 🎉</h1><div class="world"><span class="sun">🌈</span><span class="avatar">🦁🐘</span></div>
+<div class="card"><h2>Floresta salva!</h2><p style="text-align:center">Você completou os 20 desafios e ganhou <b id="finalStars">20 estrelas</b>!</p><button class="primary" onclick="show('map')">VER MEU MAPA 🗺️</button><button onclick="resetGame()">JOGAR DE NOVO 🔄</button></div>
+</section>
+<footer>DH • Aventura na Floresta Mágica • Diogo Heslander</footer>
+</main>
+<script>
+const areas=[
+{title:"Bosque dos Coelhos",emoji:"🐰",animal:"Coelhinho",stages:[
+["O que o coelhinho gosta de comer?",["Cenoura 🥕","Pizza 🍕","Sorvete 🍦"],0,"Muito bem! Cenouras são deliciosas!"],
+["Como o coelho se move?",["Pula 🐇","Nada como peixe 🐟","Voa ✈️"],0,"Isso! O coelhinho pula!"],
+["Quantas orelhas o coelho tem?",["Uma","Duas","Quatro"],1,"Muito bem! Duas orelhinhas!"],
+["Onde o coelho pode morar?",["Toca 🕳️","Nuvem ☁️","Barco 🚢"],0,"Acertou! Uma toca aconchegante!"],
+["Qual é o filhote do coelho?",["Coelhinho","Leãozinho","Pintinho"],0,"Perfeito! Um coelhinho!"]]},
+{title:"Savana do Leão",emoji:"🦁",animal:"Leão",stages:[
+["Qual é o som do leão?",["Miau 🐱","Rugido 🦁","Au au 🐶"],1,"ROAAAAR! Você acertou!"],
+["Onde o leão vive?",["Savana 🌾","Geleira 🧊","Cidade debaixo d'água"],0,"Isso! Na savana!"],
+["O leão tem uma juba em volta da…",["Cabeça 🦁","Pata 🐾","Barriga"],0,"Muito bem! Uma linda juba!"],
+["O leão é um…",["Felino 🐈","Peixe 🐠","Inseto 🐞"],0,"Isso! O leão é um felino!"],
+["Como chamamos o bebê do leão?",["Filhote 🐾","Girino","Potrinho"],0,"Acertou! Filhote de leão!"]]},
+{title:"Ilha dos Macacos",emoji:"🐵",animal:"Macaco",stages:[
+["Onde o macaco gosta de ficar?",["Na árvore 🌳","Na geladeira 🧊","No fundo do mar 🌊"],0,"Uh uh ah ah! Muito bem!"],
+["O que o macaco pode comer?",["Banana 🍌","Parafuso 🔩","Pedra 🪨"],0,"Banana! Que delícia!"],
+["O macaco usa a cauda para ajudar a…",["Se equilibrar","Acender a luz","Nadar no gelo"],0,"Isso! A cauda ajuda no equilíbrio!"],
+["Qual destes também é um primata?",["Gorila 🦍","Tubarão 🦈","Borboleta 🦋"],0,"Muito bem! O gorila é um primata!"],
+["O macaco gosta de…",["Escalar 🌴","Dirigir ônibus 🚌","Fazer bolo sozinho 🎂"],0,"Isso! Macacos são ótimos escaladores!"]]},
+{title:"Vale dos Elefantes",emoji:"🐘",animal:"Elefante",stages:[
+["O que o elefante tem bem comprido?",["Uma tromba","Uma asa","Uma barbatana"],0,"Fantástico! Uma tromba!"],
+["O elefante é um animal…",["Bem grande","Bem pequenininho","Que vive nas nuvens"],0,"Isso! Ele é um dos maiores animais terrestres!"],
+["O elefante usa as orelhas para…",["Ajudar a se refrescar","Cavar túneis","Voar"],0,"Muito bem! As orelhas ajudam a refrescar!"],
+["O que o elefante gosta de comer?",["Plantas e folhas 🌿","Chocolate apenas 🍫","Pedras 🪨"],0,"Acertou! Ele come plantas!"],
+["Como se chama o bebê do elefante?",["Elefantinho 🐘","Leãozinho 🦁","Cordeirinho 🐑"],0,"Isso! Um elefantinho!"]]}
+];
+let completed=new Set(JSON.parse(localStorage.getItem("dh_completed")||"[]")),muted=false,currentArea=0,currentStage=0,won=false;
+const total=20;
+function show(id){["home","map","levels","play","finish"].forEach(s=>document.getElementById(s).classList.toggle("hidden",s!==id));updateHud()}
+function updateHud(){document.getElementById("stars").textContent=completed.size;document.getElementById("done").textContent=completed.size;document.getElementById("progress").style.width=(completed.size/total*100)+"%";document.getElementById("progressText").textContent=completed.size+" de 20 desafios concluídos"}
+function begin(){show("map");renderMap()}
+function goHome(){show("home")}
+function renderMap(){updateHud();document.getElementById("worlds").innerHTML=areas.map((a,i)=>{let n=Array.from({length:5},(_,j)=>completed.has(i*5+j)).filter(Boolean).length;return `<button class="tile" onclick="openArea(${i})"><span class="emo">${a.emoji}</span>${a.title}<br><small>${n}/5 estrelas</small></button>`}).join("");}
+function openArea(i){currentArea=i;document.getElementById("areaTitle").textContent=areas[i].title;document.getElementById("levelGrid").innerHTML=areas[i].stages.map((s,j)=>{let id=i*5+j,done=completed.has(id);return `<button class="tile" onclick="openStage(${i},${j})"><span class="emo">${done?"⭐":"🌟"}</span>Fase ${j+1}<br><small>${done?"Concluída":"Jogar agora"}</small></button>`}).join("");show("levels")}
+function openStage(a,s){currentArea=a;currentStage=s;won=completed.has(a*5+s);const area=areas[a],stage=area.stages[s];document.getElementById("stagePill").textContent="FASE "+(a*5+s+1)+"/20";document.getElementById("areaPill").textContent=area.title.toUpperCase();document.getElementById("playEmoji").textContent=area.emoji;document.getElementById("playTitle").textContent="Ajude o "+area.animal+"!";document.getElementById("playPrompt").textContent=stage[0];document.getElementById("result").classList.toggle("hidden",!won);document.getElementById("result").textContent=won?stage[3]:"";document.getElementById("continue").classList.toggle("hidden",!won);document.getElementById("options").innerHTML=stage[1].map((v,j)=>`<button class="soft" onclick="answer(${j})">${v}</button>`).join("");show("play")}
+function answer(j){const stage=areas[currentArea].stages[currentStage],id=currentArea*5+currentStage,res=document.getElementById("result");res.classList.remove("hidden");if(j===stage[2]){if(!completed.has(id)){completed.add(id);localStorage.setItem("dh_completed",JSON.stringify([...completed]))}won=true;res.textContent=stage[3]+" ⭐";document.getElementById("options").innerHTML="";document.getElementById("continue").classList.remove("hidden");playTone(true)}else{res.textContent="Quase! Vamos tentar outra vez! 😊";playTone(false)}updateHud()}
+function nextAfterWin(){if(completed.size===20){document.getElementById("finalStars").textContent="20 estrelas";show("finish");return}let next=currentArea*5+currentStage+1;if(next<20){openStage(Math.floor(next/5),next%5)}else{show("map");renderMap()}}
+function resetGame(){if(!confirm("Quer apagar o progresso e começar de novo?"))return;completed.clear();localStorage.removeItem("dh_completed");show("map");renderMap()}
+function soundToggle(){muted=!muted;document.getElementById("soundBtn").textContent=muted?"🔇 Som desligado":"🔊 Som ligado"}
+function playTone(ok){if(muted)return;try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=ok?660:220;g.gain.value=.07;o.start();o.stop(c.currentTime+.13);o.onended=()=>c.close()}catch(e){}}
+updateHud();
+</script></body></html>
