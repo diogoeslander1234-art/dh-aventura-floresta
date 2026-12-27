@@ -15,7 +15,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+with:
+  accept-android-sdk-licenses: true
       - run: npm install
       - run: npx cap add android
       - run: npx cap sync android
